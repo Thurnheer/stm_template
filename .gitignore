@@ -1,2 +1,4 @@
 build*
 *.lock
+compile_commands.json
+.cache

@@ -119,6 +119,25 @@ endif()
 
 FetchContent_MakeAvailable(sml)
 
+if(CMAKE_CROSSCOMPILING)
+
+    FetchContent_Declare(
+        cmsis_tmp
+        GIT_REPOSITORY https://github.com/STMicroelectronics/cmsis-device-${PROCESSOR_FAMILY}.git
+        GIT_TAG v2.3.7
+    )
+
+    FetchContent_MakeAvailable(cmsis_tmp)
+
+    FetchContent_GetProperties(CMSIS_TMP)
+
+    add_library(CMSIS OBJECT)
+    target_include_directories(CMSIS PUBLIC ${cmsis_tmp_SOURCE_DIR}/Include)
+    target_sources(CMSIS PRIVATE
+        ${cmsis_tmp_SOURCE_DIR}/Source/Templates/gcc/startup_stm32${PROCESSOR_FAMILY}${PROCESSOR_TYPE}.s)
+
+endif()
+
 #FetchContent_Declare(
 #init-build
 #GIT_REPOSITORY https://github.com/intel/compile-time-init-build.git

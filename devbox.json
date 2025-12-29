@@ -4,11 +4,12 @@
     "python-full@3.13.5",
     "python313Packages.requests@latest",
     "file@latest",
-    "cmake",
-    "gcc-arm-embedded",
-    "gcc",
+    "cmakeCurses@3.30",
+    "gcc@15",
     "clang",
-    "ninja"
+    "ninja",
+    "gcc-arm-embedded@14",
+    "cmake@3.30"
   ],
   "shell": {
     "init_hook": [
