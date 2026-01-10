@@ -15,9 +15,15 @@ include(cmake/BuidType.cmake)
 setBuildType()
 
 if(CMAKE_CROSSCOMPILING)
+    set(LINKER_SCRIPT
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/stm32_f030_r8_nucleo/STM32F030R8Tx_FLASH.ld")
     include(cmake/CrossCompiling.cmake)
     set_crosscompiling(project_options)
     include(cmake/GenerateElf.cmake)
+    set(EVAL_KIT "STM32F030R8-Nucleo" CACHE STRING
+        "Select a eval kit (e.g. STM32F030R8-Nucleo)")
+    set_property(CACHE EVAL_KIT PROPERTY STRINGS
+        "STM32F030R8-Nucleo" "STM32F030R8-Nucleo" "STM32F030R8-Nucleo")
     set(PROCESSOR_FAMILY "f0" CACHE STRING
         "Select a processor family (e.g. f0)")
     set_property(CACHE PROCESSOR_FAMILY PROPERTY STRINGS
@@ -31,8 +37,6 @@ if(CMAKE_CROSSCOMPILING)
     #add_definitions(-DSTM32${PROCESSOR_FAMILY}${PROCESSOR_TYPE})
     add_definitions(-D${PROCESSOR_FAMILY_UP}${PROCESSOR_TYPE} -DUSE_HAL_DRIVER -DUSE_FULL_LL_DRIVER)
 
-    #set(LINKER_SCRIPT
-    #"${CMAKE_CURRENT_SOURCE_DIR}/STM32L476RGTx_FLASH.ld")
 endif()
 
 

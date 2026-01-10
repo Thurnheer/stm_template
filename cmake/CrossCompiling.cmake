@@ -61,6 +61,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES IAR)
 
 elseif(CMAKE_CXX_COMPILER_ID MATCHES ".*Clang")
 
+    # TODO select processor and linker script based on type
     target_compile_options(${project_name}
         INTERFACE
         "--target=armv7m-none-eabi"
@@ -139,8 +140,9 @@ elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
         "$<$<CXX_COMPILER_ID:GNU>:-mfloat-abi=softfp>"
         "$<$<CXX_COMPILER_ID:GNU>:-pipe>"
         "$<$<CXX_COMPILER_ID:GNU>:-fmessage-length=0>"
-        "$<$<CXX_COMPILER_ID:GNU>:-mcpu=cortex-m4>"
-        "$<$<CXX_COMPILER_ID:GNU>:-mfpu=fpv4-sp-d16>"
+        #"$<$<CXX_COMPILER_ID:GNU>:-mcpu=cortex-m4>"
+        "$<$<CXX_COMPILER_ID:GNU>:-mcpu=cortex-m0>" # TODO select processor correctly
+        #"$<$<CXX_COMPILER_ID:GNU>:-mfpu=fpv4-sp-d16>" # TODO select FPU correctly
         "$<$<CXX_COMPILER_ID:GNU>:-mthumb>"
         "$<$<CXX_COMPILER_ID:GNU>:-gdwarf-2>"
         "$<$<CXX_COMPILER_ID:GNU>:-fno-exceptions>"
@@ -163,8 +165,9 @@ elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
         "$<$<CXX_COMPILER_ID:GNU>:--specs=nosys.specs>"
         "$<$<CXX_COMPILER_ID:GNU>:-Wl,-Map,${PROJECT_NAME}.map>"
         "$<$<CXX_COMPILER_ID:GNU>:-mfloat-abi=softfp>"
-        "$<$<CXX_COMPILER_ID:GNU>:-mcpu=cortex-m4>"
-        "$<$<CXX_COMPILER_ID:GNU>:-mfpu=fpv4-sp-d16>"
+        #"$<$<CXX_COMPILER_ID:GNU>:-mcpu=cortex-m4>"
+        "$<$<CXX_COMPILER_ID:GNU>:-mcpu=cortex-m0>" # TODO select processor correctly
+        #"$<$<CXX_COMPILER_ID:GNU>:-mfpu=fpv4-sp-d16>"
         "$<$<CXX_COMPILER_ID:GNU>:-mthumb>"
         "$<$<CXX_COMPILER_ID:GNU>:-gdwarf-2>"
         "$<$<CXX_COMPILER_ID:GNU>:-lm>"

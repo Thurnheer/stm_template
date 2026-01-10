@@ -7,9 +7,15 @@
     "cmakeCurses@3.30",
     "gcc@15",
     "clang",
+    "clang-tools",
     "ninja",
     "gcc-arm-embedded@14",
-    "cmake@3.30"
+    "cmake@3.30",
+    "gdb",
+    "usbutils",
+    "picocom",
+    "stlink",
+    "openocd"
   ],
   "shell": {
     "init_hook": [

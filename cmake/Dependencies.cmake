@@ -122,19 +122,57 @@ FetchContent_MakeAvailable(sml)
 if(CMAKE_CROSSCOMPILING)
 
     FetchContent_Declare(
-        cmsis_tmp
+        startup_tmp
         GIT_REPOSITORY https://github.com/STMicroelectronics/cmsis-device-${PROCESSOR_FAMILY}.git
         GIT_TAG v2.3.7
     )
 
+    FetchContent_MakeAvailable(startup_tmp)
+
+    add_library(startup OBJECT)
+    target_include_directories(startup PUBLIC ${startup_tmp_SOURCE_DIR}/Include)
+    target_sources(startup PRIVATE
+        ${startup_tmp_SOURCE_DIR}/Source/Templates/gcc/startup_stm32${PROCESSOR_FAMILY}${PROCESSOR_TYPE}.s)
+    target_link_libraries(startup PRIVATE
+        project_options)
+
+    FetchContent_Declare(
+        cmsis_tmp
+        GIT_REPOSITORY git@github.com:STMicroelectronics/STM32Cube${PROCESSOR_FAMILY}.git
+        GIT_TAG v1.11.5
+    )
+
     FetchContent_MakeAvailable(cmsis_tmp)
 
-    FetchContent_GetProperties(CMSIS_TMP)
+    add_library(CMSIS INTERFACE)
+    target_include_directories(CMSIS INTERFACE
+        ${cmsis_tmp_SOURCE_DIR}/Drivers/CMSIS/Core/Include
+        ${cmsis_tmp_SOURCE_DIR}/Projects/${EVAL_KIT}/Templates/Inc
+        ${cmsis_tmp_SOURCE_DIR}/Projects/)
+    FetchContent_Declare(
+        hall_ll_tmp
+        GIT_REPOSITORY https://github.com/STMicroelectronics/stm32${PROCESSOR_FAMILY}xx-hal-driver.git
+        GIT_TAG v1.7.8
+    )
 
-    add_library(CMSIS OBJECT)
-    target_include_directories(CMSIS PUBLIC ${cmsis_tmp_SOURCE_DIR}/Include)
-    target_sources(CMSIS PRIVATE
-        ${cmsis_tmp_SOURCE_DIR}/Source/Templates/gcc/startup_stm32${PROCESSOR_FAMILY}${PROCESSOR_TYPE}.s)
+    FetchContent_MakeAvailable(hall_ll_tmp)
+
+    add_library(hall_ll OBJECT)
+    target_include_directories(hall_ll PUBLIC ${hall_ll_tmp_SOURCE_DIR}/Inc)
+    file(GLOB hall_ll_src
+        ${hall_ll_tmp_SOURCE_DIR}/Src/*.c)
+    file(GLOB to_remove
+        ${hall_ll_tmp_SOURCE_DIR}/Src/*template.c)
+    list(REMOVE_ITEM hall_ll_src ${to_remove})
+    target_sources(hall_ll PRIVATE
+        ${hall_ll_src})
+    target_link_libraries(hall_ll PRIVATE
+        CMSIS
+        project_options
+        startup)
+
+    #target_sources(CMSIS PRIVATE
+    #${cmsis_tmp_SOURCE_DIR}/Source/Templates/gcc/startup_stm32${PROCESSOR_FAMILY}${PROCESSOR_TYPE}.s)
 
 endif()
 

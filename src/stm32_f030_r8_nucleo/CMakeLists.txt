@@ -18,14 +18,21 @@ endif()
 
 target_link_libraries(${PROJECT_NAME}
     PRIVATE
-    CMSIS
     project_warnings
     project_options
+)
+
+target_link_libraries_system(${PROJECT_NAME}
+    PRIVATE
+    startup
+    hall_ll
+    CMSIS
 )
 
 target_sources(${PROJECT_NAME}
     PRIVATE
 	${CMAKE_CURRENT_SOURCE_DIR}/main.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/Src/system_stm32f0xx.c
 )
 
 if(ENABLE_TESTING)

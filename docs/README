@@ -1,0 +1,22 @@
+one needs to configure the pining by providing a stm32f0xx_hal_conf.h file.
+One can retrieve an example at https://github.com/STMicroelectronics/STM32CubeF0/tree/master 
+under the folder Projects/<your board setup>/Templates/Inc
+
+debuging:
+openocd -f interface/stlink-v2-1.cfg -f target/stm32f0x.cfg
+
+different bash:
+arm-none-eabi-gdb build/your.elf
+
+target extended-remote localhost:3333
+monitor reset halt
+load
+break main
+continue
+step     # step into
+next     # step over
+finish   # step out
+info registers
+print myVar
+x/16wx &myVar
+x/32bx 0x20000000
