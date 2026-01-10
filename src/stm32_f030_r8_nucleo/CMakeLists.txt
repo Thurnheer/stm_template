@@ -33,6 +33,7 @@ target_sources(${PROJECT_NAME}
     PRIVATE
 	${CMAKE_CURRENT_SOURCE_DIR}/main.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Src/system_stm32f0xx.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Src/stm32f0xx_it.c
 )
 
 if(ENABLE_TESTING)
