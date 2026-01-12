@@ -1,39 +1,108 @@
 #include <stm32f0xx.h>
 #include "stm32f0xx_hal.h"
-#include "stm32f0xx_nucleo.h"
+//#include "stm32f0xx_nucleo.h"
+#include "ili9341.h"
 
 extern "C" void _init(void) {;}
 
-static GPIO_InitTypeDef  GPIO_InitStruct;
+//static GPIO_InitTypeDef  GPIO_InitStruct;
 
 /* Private function prototypes -----------------------------------------------*/
 static void SystemClock_Config(void);
 static void Error_Handler(void);
 
+SPI_HandleTypeDef hspi1;
+
+void HAL_SPI_MspInit(SPI_HandleTypeDef* spi)
+{
+  if (spi->Instance == SPI1) {
+    __HAL_RCC_GPIOA_CLK_ENABLE();
+    __HAL_RCC_SPI1_CLK_ENABLE();
+
+    GPIO_InitTypeDef g = {};
+    //g.Pin       = GPIO_PIN_5 | GPIO_PIN_6 | GPIO_PIN_7;   // SCK, MISO, MOSI
+    g.Mode      = GPIO_MODE_AF_PP;
+    g.Pull      = GPIO_PULLDOWN;
+    g.Speed     = GPIO_SPEED_FREQ_HIGH;
+    g.Alternate = GPIO_AF0_SPI1;
+    g.Pin       = GPIO_PIN_5;   // SCK, MISO, MOSI
+    HAL_GPIO_Init(GPIOA, &g);
+    g.Pin       = GPIO_PIN_6;   // SCK, MISO, MOSI
+    HAL_GPIO_Init(GPIOA, &g);
+    g.Pin       = GPIO_PIN_7;   // SCK, MISO, MOSI
+    HAL_GPIO_Init(GPIOA, &g);
+  }
+}
+
+static void MX_GPIO_Init(void)
+{
+  __HAL_RCC_GPIOA_CLK_ENABLE();
+  __HAL_RCC_GPIOB_CLK_ENABLE();
+
+  GPIO_InitTypeDef g = {};
+
+  // CS (PA9), RST (PA1)
+  g.Mode  = GPIO_MODE_OUTPUT_PP;
+  g.Pull  = GPIO_NOPULL;
+  g.Speed = GPIO_SPEED_FREQ_HIGH;
+
+  g.Pin = LCD_CS_PIN | LCD_RST_PIN;
+  HAL_GPIO_Init(GPIOA, &g);
+
+  // DC (PB10)
+  g.Pin = LCD_DC_PIN;
+  HAL_GPIO_Init(GPIOB, &g);
+
+  // default levels
+  HAL_GPIO_WritePin(GPIOA, LCD_CS_PIN, GPIO_PIN_RESET); // deassert (CS active HIGH)
+  HAL_GPIO_WritePin(GPIOB, LCD_DC_PIN, GPIO_PIN_SET);   // data
+  HAL_GPIO_WritePin(GPIOA, LCD_RST_PIN, GPIO_PIN_SET);  // not in reset
+}
+
+static void MX_SPI1_Init(void)
+{
+  hspi1.Instance               = SPI1;
+  hspi1.Init.Mode              = SPI_MODE_MASTER;
+  hspi1.Init.Direction         = SPI_DIRECTION_2LINES;
+  hspi1.Init.DataSize          = SPI_DATASIZE_8BIT;
+  hspi1.Init.CLKPolarity       = SPI_POLARITY_HIGH;
+  hspi1.Init.CLKPhase          = SPI_PHASE_2EDGE;
+  hspi1.Init.NSS               = SPI_NSS_SOFT;
+  hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_8; // start slow for bring-up
+  hspi1.Init.FirstBit          = SPI_FIRSTBIT_MSB;
+  hspi1.Init.TIMode            = SPI_TIMODE_DISABLE;
+  hspi1.Init.CRCCalculation    = SPI_CRCCALCULATION_DISABLE;
+  hspi1.Init.NSSPMode          = SPI_NSS_PULSE_DISABLE;
+  hspi1.Init.CRCPolynomial     = 7;
+
+  if (HAL_SPI_Init(&hspi1) != HAL_OK) {
+    Error_Handler();
+  }
+}
+
 int main(void)
 {
-  /* Configure the system clock to 48 MHz */
-  SystemClock_Config();
-  
-  HAL_Init();
-  /* -1- Enable each GPIO Clock (to be able to program the configuration registers) */
-  LED2_GPIO_CLK_ENABLE();
+    HAL_Init();
+    
+    /* Configure the system clock to 48 MHz */
+    SystemClock_Config();
+volatile uint32_t sys = HAL_RCC_GetSysClockFreq();
+    if(sys < 48000000)
+    {
+    }
+    MX_GPIO_Init();
+    MX_SPI1_Init();
 
-  /* -2- Configure IOs in output push-pull mode to drive external LEDs */
-  GPIO_InitStruct.Mode  = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull  = GPIO_PULLUP;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
-
-  GPIO_InitStruct.Pin = LED2_PIN;
-  HAL_GPIO_Init(LED2_GPIO_PORT, &GPIO_InitStruct);
-
-  /* -3- Toggle IOs in an infinite loop */
-  while (1)
-  {
-    HAL_GPIO_TogglePin(LED2_GPIO_PORT, LED2_PIN);
-    /* Insert delay 100 ms */
-    HAL_Delay(100);
-  }
+    ili9341_init(&hspi1);
+                       
+    while (1) {
+        ili9341_fill_rgb565(0xF800); // red
+        HAL_Delay(400);
+        ili9341_fill_rgb565(0x07E0); // green
+        HAL_Delay(400);
+        ili9341_fill_rgb565(0x001F); // blue
+        HAL_Delay(400);
+    }     
 }
 
 static void SystemClock_Config(void)
@@ -41,7 +110,7 @@ static void SystemClock_Config(void)
   RCC_ClkInitTypeDef RCC_ClkInitStruct;
   RCC_OscInitTypeDef RCC_OscInitStruct;
   
-  /* No HSE Oscillator on Nucleo, Activate PLL with HSI/2 as source */
+  // No HSE Oscillator on Nucleo, Activate PLL with HSI/2 as source
   RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_NONE;
   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSI;
@@ -52,7 +121,7 @@ static void SystemClock_Config(void)
     Error_Handler();
   }
 
-  /* Select PLL as system clock source and configure the HCLK, PCLK1 clocks dividers */
+  // Select PLL as system clock source and configure the HCLK, PCLK1 clocks dividers
   RCC_ClkInitStruct.ClockType = (RCC_CLOCKTYPE_SYSCLK | RCC_CLOCKTYPE_HCLK | RCC_CLOCKTYPE_PCLK1);
   RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
   RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
@@ -62,6 +131,7 @@ static void SystemClock_Config(void)
     Error_Handler();
   }
 }
+
 /**
   * @brief  This function is executed in case of error occurrence.
   * @param  None

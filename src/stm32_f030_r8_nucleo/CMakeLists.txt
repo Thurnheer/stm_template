@@ -32,6 +32,8 @@ target_link_libraries_system(${PROJECT_NAME}
 target_sources(${PROJECT_NAME}
     PRIVATE
 	${CMAKE_CURRENT_SOURCE_DIR}/main.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/st7789.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ili9341.c
     ${CMAKE_CURRENT_SOURCE_DIR}/Src/system_stm32f0xx.c
     ${CMAKE_CURRENT_SOURCE_DIR}/Src/stm32f0xx_it.c
 )
