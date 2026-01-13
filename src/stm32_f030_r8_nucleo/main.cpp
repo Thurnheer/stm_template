@@ -68,7 +68,7 @@ static void MX_SPI1_Init(void)
   hspi1.Init.CLKPolarity       = SPI_POLARITY_HIGH;
   hspi1.Init.CLKPhase          = SPI_PHASE_2EDGE;
   hspi1.Init.NSS               = SPI_NSS_SOFT;
-  hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_8; // start slow for bring-up
+  hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_2; // start slow for bring-up
   hspi1.Init.FirstBit          = SPI_FIRSTBIT_MSB;
   hspi1.Init.TIMode            = SPI_TIMODE_DISABLE;
   hspi1.Init.CRCCalculation    = SPI_CRCCALCULATION_DISABLE;
@@ -96,12 +96,16 @@ volatile uint32_t sys = HAL_RCC_GetSysClockFreq();
     ili9341_init(&hspi1);
                        
     while (1) {
-        ili9341_fill_rgb565(0xF800); // red
-        HAL_Delay(400);
-        ili9341_fill_rgb565(0x07E0); // green
-        HAL_Delay(400);
         ili9341_fill_rgb565(0x001F); // blue
-        HAL_Delay(400);
+        HAL_Delay(800);
+        ili9341_fill_rgb565(0xF800); // red
+        HAL_Delay(800);
+        ili9341_fill_rgb565(0x07E0); // green
+        HAL_Delay(800);
+        ili9341_fill_rgb565(0xfab4); // pink
+        HAL_Delay(800);
+        ili9341_fill_rgb565(0xefe0); // yellow
+        HAL_Delay(800);
     }     
 }
 
