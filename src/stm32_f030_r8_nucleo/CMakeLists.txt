@@ -9,7 +9,7 @@ target_include_directories(${PROJECT_NAME}
     ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
-target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_26)
+target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_23) #TODO use C++ 26!!!
 
 
 if(CMAKE_CROSSCOMPILING)
