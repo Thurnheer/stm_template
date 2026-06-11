@@ -95,11 +95,11 @@ volatile uint32_t sys = HAL_RCC_GetSysClockFreq();
 
     ili9341_init(&hspi1);
                        
-    while (1) {
+    while (true) {
         ili9341_fill_rgb565(0x001F); // blue
         HAL_Delay(800);
-        ili9341_fill_rgb565(0xF800); // red
-        HAL_Delay(800);
+        //ili9341_fill_rgb565(0xF800); // red
+        //HAL_Delay(800);
         ili9341_fill_rgb565(0x07E0); // green
         HAL_Delay(800);
         ili9341_fill_rgb565(0xfab4); // pink
